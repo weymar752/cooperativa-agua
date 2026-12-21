@@ -1,0 +1,67 @@
+@startuml
+skinparam classAttributeIconSize 0
+left to right direction
+
+class Rol {
+  +id_rol : int
+  +nombre : string
+  +descripcion : string
+  +estaActivo() : bool
+}
+
+class Usuario {
+  +id_usuario : int
+  +id_rol : int
+  +nombre : string
+  +correo : string
+  +password : string
+  +estado : string
+  +iniciarSesion(correo, password) : bool
+  +tieneRol(nombreRol) : bool
+}
+
+class Medidor {
+  +id_medidor : int
+  +id_usuario : int
+  +codigo : string
+  +domicilio : string
+  +limite_m3 : decimal?
+  +estado : string
+  +tieneLimiteDefinido() : bool
+  +excedeLimite(consumo) : bool
+  +calcularBrecha(consumo) : decimal
+}
+
+class Lectura {
+  +id_lectura : int
+  +id_medidor : int
+  +id_usuario : int
+  +fecha_lectura : date
+  +valor_m3 : decimal
+  +observacion : string
+  +esMenorQue(anterior) : bool
+  +calcularConsumo(anterior) : decimal
+}
+
+class AlertaConsumo {
+  +id_alerta_consumo : int
+  +id_medidor : int
+  +id_lectura : int
+  +consumo_m3 : decimal
+  +brecha_m3 : decimal
+  +estado : string
+  +fecha_generacion : datetime
+  +marcarEnRevision() : void
+  +resolver(estadoFinal) : void
+}
+
+' 1 a N (1 .. 0..*)
+Rol "1" --> "0..*" Usuario : 1 : N
+Usuario "1" --> "0..*" Medidor : 1 : N
+Usuario "1" --> "0..*" Lectura : 1 : N
+Medidor "1" --> "0..*" Lectura : 1 : N
+Medidor "1" --> "0..*" AlertaConsumo : 1 : N
+
+' 1 a 0..1 (alerta opcional por exceso)
+Lectura "1" --> "0..1" AlertaConsumo : 1 a 0..1
+@enduml

@@ -1,0 +1,29 @@
+@startuml
+hide empty description
+
+state "Alerta_Consumo" as Alerta {
+  [*] --> Pendiente : consumo > limite_m3\n(limite_m3 != NULL)
+
+  Pendiente --> EnRevision : Operador inicia inspección
+  EnRevision --> FugaConfirmada : Fuga detectada en domicilio
+  EnRevision --> ErrorLectura : Lectura inconsistente / error
+  EnRevision --> Resuelta : Consumo normalizado / atendido
+
+  FugaConfirmada --> Resuelta : Reparación verificada
+  ErrorLectura --> Resuelta : Lectura corregida
+
+  Resuelta --> [*]
+}
+
+state "Medidor" as Medidor {
+  [*] --> Activo : Alta en sistema
+  Activo --> Inactivo : Baja / suspensión
+  Inactivo --> Activo : Reactivación
+}
+
+state "Usuario" as Usuario {
+  [*] --> Habilitado : Cuenta creada
+  Habilitado --> Bloqueado : Suspensión / inactivo
+  Bloqueado --> Habilitado : Reactivación
+}
+@enduml

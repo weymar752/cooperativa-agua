@@ -1,0 +1,62 @@
+@startuml
+left to right direction
+skinparam packageStyle folder
+
+package "app" {
+  package "Http" {
+    package "Controllers" {
+      [AuthController]
+      [UsuarioController]
+      [MedidorController]
+      [LecturaController]
+      [AlertaConsumoController]
+    }
+    package "Middleware" {
+      [AutenticacionMiddleware]
+      [RolMiddleware]
+    }
+    package "Requests" {
+      [StoreLecturaRequest]
+      [StoreMedidorRequest]
+    }
+  }
+
+  package "Services" {
+    [LecturaService]
+    [AlertaConsumoService]
+  }
+
+  package "Models" {
+    [Rol]
+    [Usuario]
+    [Medidor]
+    [Lectura]
+    [AlertaConsumo]
+  }
+}
+
+package "routes" {
+  [web.php]
+}
+
+package "resources/views" {
+  [auth]
+  [medidores]
+  [lecturas]
+  [alertas]
+}
+
+package "database" {
+  [migrations]
+  [seeders]
+}
+
+[web.php] --> [Middleware]
+[Middleware] --> [Controllers]
+[Controllers] --> [Requests]
+[Controllers] --> [Services]
+[Controllers] --> [Models]
+[Services] --> [Models]
+[Controllers] --> [resources/views]
+[Models] --> [database]
+@enduml

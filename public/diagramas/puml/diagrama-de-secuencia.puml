@@ -1,0 +1,39 @@
+@startuml
+autonumber
+skinparam responseMessageBelowArrow true
+
+actor "Operador" as Op
+participant "Sistema\n(Laravel MVC)" as Sys
+database "Base de Datos" as DB
+
+Op -> Sys : Iniciar sesión (correo, password)
+Sys -> DB : Consultar Usuario y Rol
+DB --> Sys : Sesión válida
+Sys --> Op : Panel
+
+Op -> Sys : Registrar lectura (id_medidor, fecha_lectura, valor_m3)
+Sys -> DB : Consultar Medidor y última Lectura
+DB --> Sys : limite_m3 y lectura anterior
+
+alt valor_m3 < lectura_anterior
+  Sys --> Op : Rechazar lectura (menor a la anterior)
+else lectura válida
+  Sys -> DB : Insertar Lectura
+  DB --> Sys : id_lectura
+  Sys -> Sys : Calcular consumo y brecha
+  Sys --> Op : Consumo y brecha calculados y registrados exitosamente
+
+  alt consumo > limite_m3 (y limite_m3 != NULL)
+    Sys -> DB : Insertar Alerta_Consumo
+    DB --> Sys : Alerta creada
+    Sys --> Op : Registrada con alerta (brecha_m3)
+  else sin alerta
+    Sys --> Op : Registrada sin alerta
+  end
+end
+
+Op -> Sys : Consultar domicilios a revisar HOY
+Sys -> DB : Consultar Alerta_Consumo + Medidor
+DB --> Sys : Lista y brecha total
+Sys --> Op : Resumen de alertas HOY
+@enduml

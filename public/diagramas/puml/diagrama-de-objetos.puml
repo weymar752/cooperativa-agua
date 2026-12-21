@@ -1,0 +1,130 @@
+@startuml
+skinparam objectAttributeIconSize 0
+left to right direction
+
+object "rolOperador : Rol" as rolOp {
+  id_rol = 2
+  nombre = "Operador"
+  descripcion = "Registra lecturas y revisa alertas"
+}
+
+object "opAna : Usuario" as opAna {
+  id_usuario = 10
+  id_rol = 2
+  nombre = "Ana Quispe"
+  correo = "ana@coop.bo"
+  estado = "Activo"
+}
+
+object "medA : Medidor" as medA {
+  id_medidor = 1
+  id_usuario = 10
+  codigo = "MED-A"
+  domicilio = "Av. Camacho 101"
+  limite_m3 = 20
+  estado = "Activo"
+}
+
+object "medB : Medidor" as medB {
+  id_medidor = 2
+  id_usuario = 10
+  codigo = "MED-B"
+  domicilio = "Calle Mercado 202"
+  limite_m3 = 20
+  estado = "Activo"
+}
+
+object "medC : Medidor" as medC {
+  id_medidor = 3
+  id_usuario = 10
+  codigo = "MED-C"
+  domicilio = "Av. Arce 303"
+  limite_m3 = null
+  estado = "Activo"
+}
+
+object "lecA_prev : Lectura" as lecA0 {
+  id_lectura = 100
+  id_medidor = 1
+  id_usuario = 10
+  fecha_lectura = "2026-11-14"
+  valor_m3 = 100
+}
+
+object "lecA_hoy : Lectura" as lecA1 {
+  id_lectura = 101
+  id_medidor = 1
+  id_usuario = 10
+  fecha_lectura = "2026-12-14"
+  valor_m3 = 127
+  observacion = "Consumo 27 m3"
+}
+
+object "lecB_prev : Lectura" as lecB0 {
+  id_lectura = 200
+  id_medidor = 2
+  id_usuario = 10
+  fecha_lectura = "2026-11-14"
+  valor_m3 = 50
+}
+
+object "lecB_hoy : Lectura" as lecB1 {
+  id_lectura = 201
+  id_medidor = 2
+  id_usuario = 10
+  fecha_lectura = "2026-12-14"
+  valor_m3 = 70
+  observacion = "Consumo 20 m3 (igualdad)"
+}
+
+object "lecC_prev : Lectura" as lecC0 {
+  id_lectura = 300
+  id_medidor = 3
+  id_usuario = 10
+  fecha_lectura = "2026-11-14"
+  valor_m3 = 200
+}
+
+object "lecC_hoy : Lectura" as lecC1 {
+  id_lectura = 301
+  id_medidor = 3
+  id_usuario = 10
+  fecha_lectura = "2026-12-14"
+  valor_m3 = 235
+  observacion = "Consumo 35 m3 (sin limite)"
+}
+
+object "alertaA : Alerta_Consumo" as alertaA {
+  id_alerta_consumo = 501
+  id_medidor = 1
+  id_lectura = 101
+  consumo_m3 = 27
+  brecha_m3 = 7
+  estado = "Pendiente"
+  fecha_generacion = "2026-12-14 08:30:00"
+}
+
+' Enlaces de instancia (misma topología que el diagrama de clases)
+rolOp -- opAna
+
+opAna -- medA
+opAna -- medB
+opAna -- medC
+
+opAna -- lecA0
+opAna -- lecA1
+opAna -- lecB0
+opAna -- lecB1
+opAna -- lecC0
+opAna -- lecC1
+
+medA -- lecA0
+medA -- lecA1
+medB -- lecB0
+medB -- lecB1
+medC -- lecC0
+medC -- lecC1
+
+medA -- alertaA
+lecA1 -- alertaA
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+left to right direction
+
+actor "Operador / Admin" as UsuarioWeb
+
+node "Navegador Cliente\n(Desktop / Móvil)" as Cliente {
+  artifact "HTML / Blade / CSS / JS" as UI
+}
+
+node "Servidor VPS Linux\n(Ubuntu)" as VPS {
+  node "Nginx\n(Reverse Proxy + HTTPS/SSL)" as Nginx {
+    artifact "Certificados TLS" as SSL
+  }
+
+  node "PHP-FPM\n(Laravel MVC Monolito)" as PHP {
+    artifact "Código Fuente Laravel\n(Controllers, Services, Models)" as App
+    artifact "Sesiones / Caché Local" as Cache
+  }
+}
+
+node "Servidor de Base de Datos\n(Relacional - 5 tablas)" as DBNode {
+  database "PostgreSQL / MySQL\n(Rol, Usuario, Medidor,\nLectura, Alerta_Consumo)" as DB
+}
+
+UsuarioWeb --> Cliente : Usa interfaz web
+Cliente --> Nginx : HTTPS (443)
+Nginx --> PHP : FastCGI (Unix Socket / 9000)
+PHP --> DB : TCP (5432 / 3306)
+PHP --> Cache : Lectura / Escritura
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+skinparam conditionStyle diamond
+
+|Operador|
+start
+:Iniciar sesión (correo, password);
+:Seleccionar medidor y registrar lectura;
+
+|Sistema (Laravel MVC)|
+:Validar sesión y rol;
+if (¿Sesión válida?) then (no)
+  :Mostrar error de acceso;
+  stop
+endif
+
+:Consultar medidor y última lectura;
+if (¿valor_m3 < lectura_anterior?) then (sí)
+  :Rechazar lectura;
+  |Operador|
+  :Ver mensaje de rechazo;
+  stop
+endif
+
+:Guardar Lectura;
+:Calcular consumo = valor_m3 - lectura_anterior;
+
+if (limite_m3 != NULL y consumo > limite_m3?) then (sí)
+  :Calcular brecha = consumo - limite_m3;
+  :Registrar Alerta_Consumo (Pendiente);
+  |Operador|
+  :Ver alerta y brecha del medidor;
+else (no)
+  |Operador|
+  :Ver confirmación sin alerta;
+endif
+
+|Operador|
+:Consultar domicilios a revisar HOY;
+
+|Sistema (Laravel MVC)|
+:Obtener alertas del día y suma de brechas;
+
+|Operador|
+:Revisar resumen (alertas y brecha total);
+stop
+@enduml
