@@ -1,59 +1,122 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Cooperativa de Agua
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicacion desarrollada con Laravel 12 para gestionar medidores, lecturas y alertas de consumo.
 
-## About Laravel
+## Ejecutar el proyecto con Docker
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Docker permite ejecutar PHP, Apache y MySQL sin depender de una instalacion local de XAMPP.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Requisitos
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Docker Desktop instalado y en ejecucion.
+- Docker Compose, que ya viene incluido en las versiones actuales de Docker Desktop.
 
-## Learning Laravel
+### Inicio rapido
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Desde la carpeta del proyecto, ejecutar:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```powershell
+docker compose up -d --build
+```
 
-## Laravel Sponsors
+El archivo `compose.yaml` crea dos servicios:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- `app`: Laravel con PHP y Apache.
+- `database`: MySQL 8.4.
 
-### Premium Partners
+Al iniciar, el contenedor espera a MySQL, genera la clave de Laravel si es necesario y ejecuta:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```powershell
+php artisan migrate --seed --force
+```
 
-## Contributing
+Abrir:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- Aplicacion: http://localhost:8000
+- MySQL desde el host: `127.0.0.1:3307`
 
-## Code of Conduct
+### Apagar Composer
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```powershell
+docker compose down
+```
 
-## Security Vulnerabilities
+### Configuracion opcional
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Puede crear un archivo `.env` en la raiz del proyecto para cambiar puertos o credenciales. Ejemplo:
 
-## License
+```dotenv
+APP_PORT=8000
+DB_DATABASE=cooperativa_agua
+DB_USERNAME=cooperativa
+DB_PASSWORD=cooperativa
+DB_ROOT_PASSWORD=root
+DB_PORT_HOST=3307
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Los valores mostrados son los predeterminados de `compose.yaml`.
+
+> No agregue al repositorio contrasenas reales ni el archivo `.env` local.
+
+### Comandos utiles
+
+Detener los contenedores conservando la base de datos:
+
+```powershell
+docker compose down
+```
+
+Volver a construir despues de cambiar `Dockerfile`, Composer o dependencias:
+
+```powershell
+docker compose up -d --build
+```
+
+Ver los contenedores:
+
+```powershell
+docker compose ps
+```
+
+Ver los registros:
+
+```powershell
+docker compose logs -f app
+docker compose logs -f database
+```
+
+Ejecutar Artisan dentro del contenedor:
+
+```powershell
+docker compose exec app php artisan migrate
+docker compose exec app php artisan db:seed
+docker compose exec app php artisan test
+```
+
+Entrar al contenedor de la aplicacion:
+
+```powershell
+docker compose exec app bash
+```
+
+Entrar a MySQL:
+
+```powershell
+docker compose exec database mysql -ucooperativa -pcooperativa cooperativa_agua
+```
+
+### Eliminar tambien los datos
+
+Este comando elimina los contenedores y los volumenes con la base de datos y el almacenamiento persistente:
+
+```powershell
+docker compose down -v
+```
+
+## Archivos Docker
+
+- `Dockerfile`: construye la imagen de PHP 8.2, Apache, Composer y los archivos compilados por Vite.
+- `compose.yaml`: archivo YAML que configura los servicios de Laravel y MySQL.
+- `.dockerignore`: evita copiar archivos innecesarios o sensibles dentro de la imagen.
+- `docker/entrypoint.sh`: prepara Laravel y ejecuta las migraciones al iniciar.
+- `docker/apache/vhost.conf`: configura Apache para usar el directorio publico de Laravel.
