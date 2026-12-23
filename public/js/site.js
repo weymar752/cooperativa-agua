@@ -25,3 +25,11 @@ document.addEventListener('keydown', (event) => {
         setMenuOpen(false);
     }
 });
+
+document.querySelectorAll('[data-confirm-delete]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        if (!window.confirm(form.dataset.confirmDelete || '¿Eliminar este registro? Esta acción no se puede deshacer.')) {
+            event.preventDefault();
+        }
+    });
+});

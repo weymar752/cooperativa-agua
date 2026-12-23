@@ -18,14 +18,14 @@
                     </svg>
                 </span>
                 <span class="brand-copy">
-                    <strong>Agua Viva</strong>
+                    <strong>SAMAPA</strong>
                     <small>Cooperativa</small>
                 </span>
             </a>
 
             <p class="nav-caption">MENÚ PRINCIPAL</p>
             <nav class="main-nav" aria-label="Navegación principal">
-                <a class="nav-item active" href="#resumen" aria-current="page">
+                <a class="nav-item {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}#resumen" @if (request()->routeIs('home')) aria-current="page" @endif>
                     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/>
                         <rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/>
@@ -34,17 +34,14 @@
                     </svg>
                     <span>Resumen</span>
                 </a>
-                <a class="nav-item" href="#alertas">
+                <a class="nav-item {{ request()->routeIs('alertas.*') ? 'active' : '' }}" href="{{ route('alertas.index') }}" @if (request()->routeIs('alertas.*')) aria-current="page" @endif>
                     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/>
                         <path d="M10 21h4"/>
                     </svg>
                     <span>Alertas de consumo</span>
-                    @if ($alertas->isNotEmpty())
-                        <span class="nav-count">{{ $alertas->count() }}</span>
-                    @endif
                 </a>
-                <a class="nav-item" href="#medidores">
+                <a class="nav-item {{ request()->routeIs('medidores.*') ? 'active' : '' }}" href="{{ route('medidores.index') }}" @if (request()->routeIs('medidores.*')) aria-current="page" @endif>
                     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <circle cx="12" cy="12" r="8.5"/>
                         <path d="M12 7v5l3 2"/>
@@ -52,6 +49,23 @@
                     </svg>
                     <span>Medidores</span>
                 </a>
+                <a class="nav-item {{ request()->routeIs('lecturas.*') ? 'active' : '' }}" href="{{ route('lecturas.index') }}" @if (request()->routeIs('lecturas.*')) aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M8 3h8l4 4v14H4V3h4Z"/>
+                        <path d="M8 3v5h8V3M8 13h8M8 17h5"/>
+                    </svg>
+                    <span>Lecturas</span>
+                </a>
+                @if (auth()->user()->isAdministrator())
+                    <a class="nav-item {{ request()->routeIs('usuarios.*') ? 'active' : '' }}" href="{{ route('usuarios.index') }}" @if (request()->routeIs('usuarios.*')) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/>
+                            <circle cx="9.5" cy="7" r="4"/>
+                            <path d="M17 11a4 4 0 1 0 0-8M17 14.5h1a4 4 0 0 1 4 4V20"/>
+                        </svg>
+                        <span>Usuarios</span>
+                    </a>
+                @endif
             </nav>
 
             <div class="sidebar-bottom">
@@ -95,6 +109,12 @@
             </header>
 
             <div class="page-content">
+                @if (session('status'))
+                    <div class="flash-message flash-success" role="status">{{ session('status') }}</div>
+                @endif
+                @if (session('error'))
+                    <div class="flash-message flash-error" role="alert">{{ session('error') }}</div>
+                @endif
                 @yield('content')
             </div>
         </main>

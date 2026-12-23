@@ -7,6 +7,8 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class User extends Authenticatable
 {
@@ -51,5 +53,17 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
         ];
+    }
+
+    public function lecturas(): HasMany
+    {
+        return $this->hasMany(Lectura::class, 'id_usuario', 'id_usuario');
+    }
+
+    public function isAdministrator(): bool
+    {
+        return DB::table('roles')
+            ->where('id_rol', $this->id_rol)
+            ->value('nombre') === 'Administrador';
     }
 }
