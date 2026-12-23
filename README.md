@@ -19,6 +19,8 @@ Desde la carpeta del proyecto, ejecutar:
 docker compose up -d --build
 ```
 
+El primer comando construye la imagen y levanta los servicios. En inicios posteriores puedes usar `docker compose up -d`.
+
 El archivo `compose.yaml` crea dos servicios:
 
 - `app`: Laravel con PHP y Apache.
@@ -35,7 +37,7 @@ Abrir:
 - Aplicacion: http://localhost:8000
 - MySQL desde el host: `127.0.0.1:3307`
 
-### Apagar Composer
+### Detener los servicios de Docker Compose
 
 ```powershell
 docker compose down
@@ -43,18 +45,14 @@ docker compose down
 
 ### Configuracion opcional
 
-Puede crear un archivo `.env` en la raiz del proyecto para cambiar puertos o credenciales. Ejemplo:
+Puede crear un archivo `.env` en la raiz del proyecto para cambiar los puertos publicados. Ejemplo:
 
 ```dotenv
 APP_PORT=8000
-DB_DATABASE=cooperativa_agua
-DB_USERNAME=cooperativa
-DB_PASSWORD=cooperativa
-DB_ROOT_PASSWORD=root
 DB_PORT_HOST=3307
 ```
 
-Los valores mostrados son los predeterminados de `compose.yaml`.
+Los valores mostrados son los predeterminados. La base de datos usa credenciales de desarrollo definidas en `compose.yaml`.
 
 > No agregue al repositorio contrasenas reales ni el archivo `.env` local.
 
